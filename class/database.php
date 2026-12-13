@@ -1,4 +1,3 @@
-
 <?php
 
 class Database
@@ -146,11 +145,50 @@ class Database
         return $stmt->execute();
     }
 
+    // ===== PRAKTIKUM 11: AUTENTIKASI =====
+
+    // Mencari user berdasarkan email (dipakai registrasi dan login)
+    public function findUserByEmail($email)
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id, nama, email, password_hash, role
+             FROM users WHERE email = ? LIMIT 1"
+        );
+
+        if (!$stmt) {
+            throw new RuntimeException("SQL error: " . $this->conn->error);
+        }
+
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+
+        $result = $stmt->get_result();
+
+        return $result->fetch_assoc() ?: null;
+    }
+
+    // Menyimpan user baru. Role dikunci "user" di sini
+    public function registerUser($nama, $email, $passwordHash)
+    {
+        $role = "user";
+
+        $stmt = $this->conn->prepare(
+            "INSERT INTO users (nama, email, password_hash, role)
+             VALUES (?, ?, ?, ?)"
+        );
+
+        if (!$stmt) {
+            throw new RuntimeException("SQL error: " . $this->conn->error);
+        }
+
+        $stmt->bind_param("ssss", $nama, $email, $passwordHash, $role);
+
+        return $stmt->execute();
+    }
+
     // Menutup koneksi database
     public function close()
     {
         $this->conn->close();
     }
 }
-
-?>

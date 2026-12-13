@@ -1,9 +1,9 @@
-
 <?php
+session_start();
+
 require_once __DIR__ . "/class/Database.php";
 require_once __DIR__ . "/class/Form.php";
-
-session_start();
+require_once __DIR__ . "/class/Auth.php";
 
 $path = $_SERVER["PATH_INFO"] ?? "/artikel/index";
 
@@ -14,22 +14,41 @@ $segments = array_values(
 $module = $segments[0] ?? "artikel";
 $page   = $segments[1] ?? "index";
 
+$routeKey = $module . "/" . $page;
 
 $routes = [
-    // Modul Artikel
-    "artikel/index" => __DIR__ . "/module/artikel/index.php",
+    "artikel/index"  => __DIR__ . "/module/artikel/index.php",
     "artikel/tambah" => __DIR__ . "/module/artikel/tambah.php",
     "artikel/ubah"   => __DIR__ . "/module/artikel/ubah.php",
 
-    // Modul Barang
-    "barang/index" => __DIR__ . "/module/barang/index.php",
+    "barang/index"  => __DIR__ . "/module/barang/index.php",
     "barang/tambah" => __DIR__ . "/module/barang/tambah.php",
-    "barang/ubah" => __DIR__ . "/module/barang/ubah.php",
-    "barang/hapus" => __DIR__ . "/module/barang/hapus.php"
+    "barang/ubah"   => __DIR__ . "/module/barang/ubah.php",
+    "barang/hapus"  => __DIR__ . "/module/barang/hapus.php",
+
+    "auth/register" => __DIR__ . "/module/auth/register.php",
+    "auth/login"    => __DIR__ . "/module/auth/login.php",
+    "auth/logout"   => __DIR__ . "/module/auth/logout.php",
+
+    "dashboard/index"  => __DIR__ . "/module/dashboard/index.php",
+    "dashboard/profil" => __DIR__ . "/module/dashboard/profil.php",
+    "admin/kelola"     => __DIR__ . "/module/dashboard/kelola.php"
 ];
 
+$protectedRoutes = [
+    "dashboard/index",
+    "dashboard/profil",
+    "admin/kelola",
+    "artikel/tambah",
+    "artikel/ubah",
+    "barang/tambah",
+    "barang/ubah",
+    "barang/hapus"
+];
 
-$routeKey = $module . "/" . $page;
+if (in_array($routeKey, $protectedRoutes, true)) {
+    Auth::requireLogin();
+}
 
 include __DIR__ . "/template/header.php";
 

@@ -1,166 +1,168 @@
+# Praktikum 11: Autentikasi dan Manajemen Sesi PHP
 
-# Praktikum 10 - Aplikasi Modular PHP
+Lanjutan dari Praktikum 10 (PHP OOP dan Framework Modular).
+Fitur registrasi, login, logout, session, dan pembatasan hak akses
+ditambahkan ke project `lab10_php_oop` yang sudah ada.
 
-## Deskripsi
-Project ini merupakan implementasi konsep Object-Oriented Programming (OOP) dan framework modular menggunakan PHP dan MySQL.
+## Fitur
 
-Aplikasi dikembangkan dari project CRUD sebelumnya dengan menerapkan class library, pemisahan modul, template bersama, serta routing menggunakan front controller.
-
-## Tujuan Praktikum
-1. Menerapkan konsep OOP dalam aplikasi PHP.
-2. Menggunakan class `Form` untuk membangun form tambah dan ubah data.
-3. Menggunakan class `Database` untuk koneksi dan operasi database.
-4. Mengelompokkan halaman aplikasi ke dalam direktori module.
-5. Menggunakan template header, sidebar, dan footer secara bersama.
-6. Menerapkan front controller dan routing whitelist.
-7. Menggunakan `.htaccess` untuk URL rewriting.
-
-## Teknologi yang Digunakan
-- PHP
-- MySQL
-- HTML
-- Apache
-- XAMPP
+- Registrasi pengguna dengan password di-hash (`password_hash()`)
+- Login dengan `password_verify()` dan `session_regenerate_id(true)`
+- Logout (menghapus data session dan cookie session)
+- Route terproteksi (wajib login) lewat router
+- Pembatasan role (admin) di sisi server
+- Halaman dashboard dan profil
+- Menu sidebar berubah sesuai status login
 
 ## Struktur Direktori
 
-```text
+```
 lab10_php_oop/
-│
-├── class/
-│   ├── Database.php
-│   └── Form.php
-│
-├── module/
-│   ├── artikel/
-│   │   ├── index.php
-│   │   ├── tambah.php
-│   │   └── ubah.php
-│   │
-│   └── barang/
-│       ├── index.php
-│       ├── tambah.php
-│       ├── ubah.php
-│       └── hapus.php
-│
-├── template/
-│   ├── header.php
-│   ├── sidebar.php
-│   └── footer.php
-│
-├── gambar/
-│
+├── .htaccess
 ├── config.php
 ├── index.php
-├── .htaccess
-└── README.md
+├── class/
+│   ├── Database.php
+│   ├── Form.php
+│   └── Auth.php            [BARU]
+├── module/
+│   ├── artikel/
+│   ├── barang/
+│   ├── auth/               [BARU]
+│   │   ├── register.php
+│   │   ├── login.php
+│   │   └── logout.php
+│   └── dashboard/          [BARU]
+│       ├── index.php
+│       ├── profil.php
+│       └── kelola.php
+└── template/
+    ├── header.php
+    ├── sidebar.php
+    └── footer.php
 ```
 
-## Penjelasan Komponen
+## Konfigurasi Database
 
-### 1. Class Library
+1. Jalankan Apache dan MySQL di XAMPP.
+2. Buat atau gunakan database `latihan1` melalui phpMyAdmin.
+3. Sesuaikan `config.php` bila perlu:
 
-**Form.php**
-
-Digunakan untuk membuat form secara dinamis. Class ini mendukung beberapa jenis input, seperti text, textarea, select, radio, checkbox, password, date, dan file.
-
-**Database.php**
-
-Digunakan untuk mengelola koneksi database dan operasi CRUD, meliputi:
-- `getAllBarang()` untuk menampilkan seluruh data barang.
-- `getBarangById()` untuk mengambil data barang berdasarkan ID.
-- `insertBarang()` untuk menambahkan data barang.
-- `updateBarang()` untuk mengubah data barang.
-- `deleteBarang()` untuk menghapus data barang.
-- `close()` untuk menutup koneksi database.
-
-### 2. Konfigurasi Database
-
-File `config.php` digunakan untuk menyimpan konfigurasi koneksi database agar pengaturan koneksi terpisah dari halaman aplikasi.
-
-### 3. Module
-
-Direktori `module/` digunakan untuk mengelompokkan halaman berdasarkan fungsi aplikasi.
-
-**Module Artikel**
-- `index.php` menampilkan daftar artikel.
-- `tambah.php` digunakan untuk menambahkan artikel.
-- `ubah.php` digunakan untuk mengubah artikel.
-
-**Module Barang**
-- `index.php` menampilkan daftar barang.
-- `tambah.php` digunakan untuk menambahkan barang.
-- `ubah.php` digunakan untuk mengubah data barang.
-- `hapus.php` digunakan untuk menghapus barang.
-
-### 4. Template
-
-Direktori `template/` berisi komponen tampilan yang digunakan bersama oleh halaman aplikasi.
-
-- `header.php` menampilkan bagian atas aplikasi dan memanggil sidebar.
-- `sidebar.php` menyediakan navigasi antarhalaman.
-- `footer.php` menampilkan bagian bawah aplikasi.
-
-### 5. Front Controller
-
-File `index.php` utama berfungsi sebagai pusat pengendali aplikasi.
-
-File ini memanggil class library, membaca URL, menentukan module dan halaman, kemudian memeriksa URL melalui routing whitelist sebelum menjalankan halaman yang sesuai.
-
-Jika URL tidak terdaftar, aplikasi menampilkan pesan:
-
-`404 - Modul atau halaman tidak ditemukan`
-
-### 6. URL Rewriting
-
-File `.htaccess` digunakan untuk mengarahkan permintaan URL ke `index.php`, sehingga halaman dapat diakses tanpa menuliskan nama file `index.php` secara langsung.
-
-## Fitur Aplikasi
-
-### Modul Artikel
-- Menampilkan daftar artikel.
-- Menambahkan artikel.
-- Mengubah artikel.
-
-### Modul Data Barang
-- Menampilkan data barang.
-- Menambahkan data barang.
-- Mengunggah gambar barang.
-- Mengubah data barang.
-- Memperbarui gambar barang.
-- Menghapus data barang.
-
-## Cara Menjalankan Aplikasi
-
-1. Jalankan Apache dan MySQL melalui XAMPP.
-2. Salin folder project ke direktori `htdocs`.
-3. Pastikan database sudah tersedia dan konfigurasi koneksi pada `config.php` sudah sesuai.
-4. Pastikan Apache mengaktifkan `mod_rewrite` dan mengizinkan penggunaan `.htaccess`.
-5. Buka browser.
-6. Akses aplikasi melalui alamat:
-
-```text
-http://localhost/lab10_php_oop/
+```php
+$config = [
+    "host" => "localhost",
+    "username" => "root",
+    "password" => "",
+    "db_name" => "latihan1"
+];
 ```
+
+## Skema Tabel `users`
+
+```sql
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nama VARCHAR(100) NOT NULL,
+  email VARCHAR(100) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role VARCHAR(20) NOT NULL DEFAULT 'user'
+);
+```
+
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| id | INT, PRIMARY KEY, AUTO_INCREMENT | ID pengguna |
+| nama | VARCHAR(100) | Nama pengguna |
+| email | VARCHAR(100), UNIQUE | Email untuk login |
+| password_hash | VARCHAR(255) | Hasil `password_hash()`, bukan password asli |
+| role | VARCHAR(20), default `user` | Hak akses (`user` atau `admin`) |
+
+## Daftar Route
+
+URL dasar: `http://localhost/lab10_php_oop/`
+
+| Route | File | Akses |
+|---|---|---|
+| `artikel/index` | module/artikel/index.php | Publik |
+| `artikel/tambah` | module/artikel/tambah.php | Login |
+| `artikel/ubah` | module/artikel/ubah.php | Login |
+| `barang/index` | module/barang/index.php | Publik |
+| `barang/tambah` | module/barang/tambah.php | Login |
+| `barang/ubah` | module/barang/ubah.php | Login |
+| `barang/hapus` | module/barang/hapus.php | Login |
+| `auth/register` | module/auth/register.php | Publik |
+| `auth/login` | module/auth/login.php | Publik |
+| `auth/logout` | module/auth/logout.php | Publik |
+| `dashboard/index` | module/dashboard/index.php | Login |
+| `dashboard/profil` | module/dashboard/profil.php | Login |
+| `admin/kelola` | module/dashboard/kelola.php | Login + role `admin` |
+
+Route yang tidak terdaftar menampilkan 404. Router memakai whitelist.
+
+## Akun Uji
+
+Password tidak dicantumkan di repository. Buat akun lewat halaman registrasi.
+
+| Email | Role | Cara membuat |
+|---|---|---|
+| user@example.com | user | Daftar lewat `auth/register` |
+| admin@example.com | admin | Daftar lewat `auth/register`, lalu ubah role lewat SQL di bawah |
+
+```sql
+UPDATE users SET role = 'admin'
+WHERE email = 'admin@example.com';
+```
+
+Setelah role diubah, logout lalu login lagi agar session membaca role terbaru.
+Form registrasi publik tidak menyediakan pilihan role; role dikunci `user`
+di method `registerUser()`.
+
+## Langkah Menjalankan Aplikasi
+
+1. Salin folder project ke `C:\xampp\htdocs\lab10_php_oop`.
+2. Jalankan Apache dan MySQL pada XAMPP Control Panel.
+3. Buat tabel `users` dengan SQL pada bagian Skema Tabel.
+4. Pastikan `mod_rewrite` aktif dan `RewriteBase` di `.htaccess` bernilai `/lab10_php_oop/`.
+5. Buka `http://localhost/lab10_php_oop/auth/register` untuk mendaftar.
+6. Login di `http://localhost/lab10_php_oop/auth/login`.
 
 ## Pengujian
 
-Pengujian dilakukan untuk memastikan seluruh fungsi aplikasi berjalan sesuai instruksi praktikum.
-
-| No. | Pengujian | Hasil |
+| No | Skenario | Hasil |
 |---|---|---|
-| 1 | Menampilkan daftar barang | Berhasil |
-| 2 | Menambahkan data barang | Berhasil |
-| 3 | Mengunggah gambar barang | Berhasil |
-| 4 | Mengubah data barang | Berhasil |
-| 5 | Menghapus data barang | Berhasil |
-| 6 | Navigasi antarhalaman | Berhasil |
-| 7 | Routing whitelist | Berhasil |
-| 8 | Penanganan halaman 404 | Berhasil |
-| 9 | URL tanpa index.php | Berhasil |
+| 1 | Akses `/auth/register` | Form registrasi tampil |
+| 2 | Data kosong/email tidak valid | Ditolak validasi server |
+| 3 | Password kurang dari 8 karakter | Registrasi ditolak |
+| 4 | Email sudah digunakan | Pesan "Email sudah terdaftar." |
+| 5 | Registrasi valid | Data tersimpan, password berupa hash |
+| 6 | Login password salah | Ditolak dengan pesan umum |
+| 7 | Login benar | Session dibuat, dashboard terbuka |
+| 8 | Akses dashboard tanpa login | Dialihkan ke login |
+| 9 | Refresh dashboard | Status login tetap aktif |
+| 10 | Logout lalu akses dashboard | Session berakhir, akses ditolak |
+| 11 | Akses route tak terdaftar | 404 |
+| 12 | Role `user` membuka route admin | 403 |
 
-## Kesimpulan
+## Kendala dan Solusi
 
-Melalui praktikum ini, aplikasi CRUD sebelumnya berhasil dikembangkan dengan menerapkan konsep OOP dan struktur modular. Penggunaan class `Form` dan `Database` membantu memisahkan proses pembuatan form serta pengelolaan database.
+1. **`Failed opening required class/Auth.php`.**
+   File `auth.php` tersimpan di root project, bukan di folder `class/`.
+   Solusi: file dipindah ke `class/` dan namanya diubah menjadi `Auth.php`.
+2. **`Call to undefined method Database::findUserByEmail()`.**
+   Dua method baru belum ditambahkan ke class `Database`.
+   Solusi: method `findUserByEmail()` dan `registerUser()` ditambahkan.
+3. **`Table 'latihan1.users' doesn't exist`.**
+   Tabel `users` belum dibuat di database.
+   Solusi: tabel dibuat dengan SQL pada bagian Skema Tabel.
+4. **`Parse error: Unclosed '{'` pada `Database.php`.**
+   Kurung kurawal penutup class terhapus saat menempel kode.
+   Solusi: kurung penutup class dikembalikan di akhir file.
 
-Selain itu, penggunaan template bersama, front controller, routing whitelist, dan URL rewriting membuat struktur aplikasi menjadi lebih terorganisasi dan mudah dikembangkan.
+## Catatan Keamanan
+
+- Password disimpan sebagai hash, tidak pernah sebagai teks biasa.
+- Query memakai prepared statement.
+- Output pengguna dilindungi `htmlspecialchars()`.
+- Pesan login gagal bersifat umum.
+- Pemeriksaan akses dilakukan di sisi server (router dan `Auth`).
+- Logout lewat link biasa hanya untuk latihan; di produksi sebaiknya POST dengan token CSRF.
