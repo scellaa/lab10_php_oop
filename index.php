@@ -25,6 +25,9 @@ $routes = [
     "barang/tambah" => __DIR__ . "/module/barang/tambah.php",
     "barang/ubah"   => __DIR__ . "/module/barang/ubah.php",
     "barang/hapus"  => __DIR__ . "/module/barang/hapus.php",
+    "barang/api"    => __DIR__ . "/module/barang/api.php",
+    "barang/fetch"  => __DIR__ . "/module/barang/fetch.php",
+
 
     "auth/register" => __DIR__ . "/module/auth/register.php",
     "auth/login"    => __DIR__ . "/module/auth/login.php",
@@ -33,6 +36,7 @@ $routes = [
     "dashboard/index"  => __DIR__ . "/module/dashboard/index.php",
     "dashboard/profil" => __DIR__ . "/module/dashboard/profil.php",
     "admin/kelola"     => __DIR__ . "/module/dashboard/kelola.php"
+  
 ];
 
 $protectedRoutes = [
@@ -50,6 +54,12 @@ if (in_array($routeKey, $protectedRoutes, true)) {
     Auth::requireLogin();
 }
 
+// Jika route adalah API, tampilkan respons tanpa template HTML
+if ($routeKey === "barang/api") {
+    require $routes[$routeKey];
+    exit;
+}
+
 include __DIR__ . "/template/header.php";
 
 if (isset($routes[$routeKey])) {
@@ -60,4 +70,3 @@ if (isset($routes[$routeKey])) {
 }
 
 include __DIR__ . "/template/footer.php";
-?>

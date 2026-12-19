@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Aplikasi Modular</title>
+    <link rel="stylesheet" href="/lab10_php_oop/template/assets/style.css">
 </head>
 <body>
 

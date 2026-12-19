@@ -20,33 +20,7 @@ if (!$barang) {
         $harga_beli = $_POST['harga_beli'];
         $stok       = $_POST['stok'];
 
-        // Gambar tidak diubah jika tidak memilih file baru
-        $gambar = null;
-
-        if (isset($_FILES['file_gambar']) &&
-            $_FILES['file_gambar']['error'] !== UPLOAD_ERR_NO_FILE) {
-
-            if ($_FILES['file_gambar']['error'] === UPLOAD_ERR_OK) {
-                $filename = str_replace(
-                    " ",
-                    "_",
-                    basename($_FILES['file_gambar']['name'])
-                );
-
-                $tujuan = __DIR__ . "/../../gambar/" . $filename;
-
-                if (move_uploaded_file(
-                    $_FILES['file_gambar']['tmp_name'],
-                    $tujuan
-                )) {
-                    $gambar = "gambar/" . $filename;
-                } else {
-                    $pesan = "Gagal mengunggah gambar.";
-                }
-            } else {
-                $pesan = "Terjadi kesalahan saat mengunggah gambar.";
-            }
-        }
+       
 
         if ($pesan === "") {
             $hasil = $db->updateBarang(
@@ -56,7 +30,7 @@ if (!$barang) {
                 $harga_jual,
                 $harga_beli,
                 $stok,
-                $gambar
+               
             );
 
             if ($hasil) {
@@ -81,13 +55,7 @@ if (!$barang) {
 
         echo "<h2>Ubah Data Barang</h2>";
 
-        // Menampilkan gambar saat ini
-        if (!empty($barang['gambar'])) {
-            echo '<p>Gambar saat ini:</p>';
-            echo '<img src="/lab10_php_oop/'
-                . htmlspecialchars($barang['gambar'])
-                . '" width="100" alt="Gambar barang">';
-        }
+    
 
         // Membuat form ubah barang
         $form = new Form("?id=" . urlencode($id), "Simpan Perubahan");
@@ -137,11 +105,7 @@ if (!$barang) {
             $barang['stok']
         );
 
-        $form->addField(
-            "file_gambar",
-            "Ganti Gambar",
-            "file"
-        );
+    
 
         $form->displayForm();
     }

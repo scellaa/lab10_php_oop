@@ -11,26 +11,7 @@ if (isset($_POST['submit'])) {
     $harga_beli = $_POST['harga_beli'];
     $stok       = $_POST['stok'];
 
-    // Menyiapkan gambar
-    $gambar = null;
 
-    if (isset($_FILES['file_gambar']) &&
-        $_FILES['file_gambar']['error'] === 0) {
-
-        $filename = str_replace(
-            " ",
-            "_",
-            basename($_FILES['file_gambar']['name'])
-        );
-
-        $tujuan = __DIR__ . "/../../gambar/" . $filename;
-
-        if (move_uploaded_file($_FILES['file_gambar']['tmp_name'], $tujuan)) {
-            $gambar = "gambar/" . $filename;
-        } else {
-            $pesan = "Gagal mengunggah gambar.";
-        }
-    }
 
     // Menyimpan data barang
     if ($pesan === "") {
@@ -40,7 +21,7 @@ if (isset($_POST['submit'])) {
             $harga_jual,
             $harga_beli,
             $stok,
-            $gambar
+        
         );
 
         if ($hasil) {
@@ -68,7 +49,7 @@ if ($berhasil) {
     $form->addField("harga_jual", "Harga Jual", "text", [], true);
     $form->addField("harga_beli", "Harga Beli", "text", [], true);
     $form->addField("stok", "Stok", "text", [], true);
-    $form->addField("file_gambar", "Gambar", "file", [], true);
+
 
     $form->displayForm();
 }

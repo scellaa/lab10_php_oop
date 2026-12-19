@@ -1,168 +1,162 @@
-# Praktikum 11: Autentikasi dan Manajemen Sesi PHP
 
-Lanjutan dari Praktikum 10 (PHP OOP dan Framework Modular).
-Fitur registrasi, login, logout, session, dan pembatasan hak akses
-ditambahkan ke project `lab10_php_oop` yang sudah ada.
+# Praktikum 12 - Integrasi API dan Web Dinamis
 
-## Fitur
+## Deskripsi Project
 
-- Registrasi pengguna dengan password di-hash (`password_hash()`)
-- Login dengan `password_verify()` dan `session_regenerate_id(true)`
-- Logout (menghapus data session dan cookie session)
-- Route terproteksi (wajib login) lewat router
-- Pembatasan role (admin) di sisi server
-- Halaman dashboard dan profil
-- Menu sidebar berubah sesuai status login
+Project ini merupakan pengembangan aplikasi modular PHP dari Praktikum 10 dan Praktikum 11. Pada Praktikum 12, aplikasi dikembangkan dengan mengintegrasikan REST API, JSON, dan Fetch API untuk melakukan pertukaran data antara frontend dan backend tanpa perlu memuat ulang seluruh halaman.
 
-## Struktur Direktori
+Pengembangan dilakukan pada fitur Data Barang dengan menggunakan database dari project sebelumnya.
 
-```
+## Teknologi yang Digunakan
+
+- PHP
+- MySQL
+- HTML
+- CSS
+- JavaScript
+- Fetch API
+- JSON
+- XAMPP
+- Visual Studio Code
+
+## Fitur Aplikasi
+
+1. Menampilkan data barang menggunakan API GET.
+2. Menambahkan data barang menggunakan POST tanpa reload halaman.
+3. Memperbarui seluruh data menggunakan PUT.
+4. Memperbarui sebagian data menggunakan PATCH.
+5. Menghapus data barang menggunakan DELETE.
+6. Menampilkan loading, empty state, dan error state.
+7. Validasi input pada server.
+8. Autentikasi pengguna menggunakan session.
+9. Perlindungan CSRF token.
+10. Menggunakan prepared statement untuk query database.
+
+## Struktur Project
+
+```text
 lab10_php_oop/
-├── .htaccess
-├── config.php
-├── index.php
 ├── class/
 │   ├── Database.php
 │   ├── Form.php
-│   └── Auth.php            [BARU]
+│   └── Auth.php
 ├── module/
 │   ├── artikel/
 │   ├── barang/
-│   ├── auth/               [BARU]
-│   │   ├── register.php
-│   │   ├── login.php
-│   │   └── logout.php
-│   └── dashboard/          [BARU]
-│       ├── index.php
-│       ├── profil.php
-│       └── kelola.php
-└── template/
-    ├── header.php
-    ├── sidebar.php
-    └── footer.php
+│   │   ├── index.php
+│   │   ├── tambah.php
+│   │   ├── ubah.php
+│   │   ├── hapus.php
+│   │   ├── api.php
+│   │   └── fetch.php
+│   ├── auth/
+│   └── dashboard/
+├── template/
+│   ├── assets/
+│   │   └── style.css
+│   ├── header.php
+│   ├── sidebar.php
+│   └── footer.php
+├── gambar/
+├── config.php
+├── index.php
+└── .htaccess
 ```
 
-## Konfigurasi Database
+## Dokumentasi API
 
-1. Jalankan Apache dan MySQL di XAMPP.
-2. Buat atau gunakan database `latihan1` melalui phpMyAdmin.
-3. Sesuaikan `config.php` bila perlu:
+Endpoint API Data Barang:
 
-```php
-$config = [
-    "host" => "localhost",
-    "username" => "root",
-    "password" => "",
-    "db_name" => "latihan1"
-];
+```text
+http://localhost/lab10_php_oop/barang/api
 ```
 
-## Skema Tabel `users`
+| Method | Fungsi |
+|---|---|
+| GET | Mengambil seluruh data barang |
+| POST | Menambahkan data barang |
+| PUT | Memperbarui seluruh data barang |
+| PATCH | Memperbarui sebagian data barang |
+| DELETE | Menghapus data barang |
 
-```sql
-CREATE TABLE users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nama VARCHAR(100) NOT NULL,
-  email VARCHAR(100) NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
-  role VARCHAR(20) NOT NULL DEFAULT 'user'
-);
+### 1. GET
+
+Digunakan untuk mengambil data barang dari database dan mengembalikannya dalam format JSON.
+
+### 2. POST
+
+Digunakan untuk menambahkan data barang baru melalui Fetch API tanpa memuat ulang halaman.
+
+### 3. PUT
+
+Digunakan untuk memperbarui seluruh informasi barang berdasarkan ID.
+
+### 4. PATCH
+
+Digunakan untuk memperbarui sebagian informasi barang berdasarkan ID.
+
+### 5. DELETE
+
+Digunakan untuk menghapus data barang berdasarkan ID.
+
+## Keamanan API
+
+Beberapa penerapan keamanan pada project ini:
+
+- Validasi input dilakukan pada server.
+- Query database menggunakan prepared statement.
+- Penggunaan HTTP status code sesuai kondisi request.
+- Respons API menggunakan format JSON.
+- Endpoint perubahan data dibatasi untuk pengguna yang sudah login.
+- Perlindungan CSRF diterapkan pada request berbasis session.
+- Detail kesalahan database tidak ditampilkan kepada pengguna.
+- Data sensitif seperti password hash tidak dikirimkan melalui respons API.
+
+## Cara Menjalankan Project
+
+1. Pastikan Apache dan MySQL pada XAMPP sudah aktif.
+2. Letakkan folder project di dalam direktori `htdocs`.
+3. Buat atau impor database melalui phpMyAdmin.
+4. Sesuaikan konfigurasi database pada file `config.php`.
+5. Jalankan aplikasi melalui browser:
+
+```text
+http://localhost/lab10_php_oop/
 ```
 
-| Kolom | Tipe | Keterangan |
-|---|---|---|
-| id | INT, PRIMARY KEY, AUTO_INCREMENT | ID pengguna |
-| nama | VARCHAR(100) | Nama pengguna |
-| email | VARCHAR(100), UNIQUE | Email untuk login |
-| password_hash | VARCHAR(255) | Hasil `password_hash()`, bukan password asli |
-| role | VARCHAR(20), default `user` | Hak akses (`user` atau `admin`) |
-
-## Daftar Route
-
-URL dasar: `http://localhost/lab10_php_oop/`
-
-| Route | File | Akses |
-|---|---|---|
-| `artikel/index` | module/artikel/index.php | Publik |
-| `artikel/tambah` | module/artikel/tambah.php | Login |
-| `artikel/ubah` | module/artikel/ubah.php | Login |
-| `barang/index` | module/barang/index.php | Publik |
-| `barang/tambah` | module/barang/tambah.php | Login |
-| `barang/ubah` | module/barang/ubah.php | Login |
-| `barang/hapus` | module/barang/hapus.php | Login |
-| `auth/register` | module/auth/register.php | Publik |
-| `auth/login` | module/auth/login.php | Publik |
-| `auth/logout` | module/auth/logout.php | Publik |
-| `dashboard/index` | module/dashboard/index.php | Login |
-| `dashboard/profil` | module/dashboard/profil.php | Login |
-| `admin/kelola` | module/dashboard/kelola.php | Login + role `admin` |
-
-Route yang tidak terdaftar menampilkan 404. Router memakai whitelist.
-
-## Akun Uji
-
-Password tidak dicantumkan di repository. Buat akun lewat halaman registrasi.
-
-| Email | Role | Cara membuat |
-|---|---|---|
-| user@example.com | user | Daftar lewat `auth/register` |
-| admin@example.com | admin | Daftar lewat `auth/register`, lalu ubah role lewat SQL di bawah |
-
-```sql
-UPDATE users SET role = 'admin'
-WHERE email = 'admin@example.com';
-```
-
-Setelah role diubah, logout lalu login lagi agar session membaca role terbaru.
-Form registrasi publik tidak menyediakan pilihan role; role dikunci `user`
-di method `registerUser()`.
-
-## Langkah Menjalankan Aplikasi
-
-1. Salin folder project ke `C:\xampp\htdocs\lab10_php_oop`.
-2. Jalankan Apache dan MySQL pada XAMPP Control Panel.
-3. Buat tabel `users` dengan SQL pada bagian Skema Tabel.
-4. Pastikan `mod_rewrite` aktif dan `RewriteBase` di `.htaccess` bernilai `/lab10_php_oop/`.
-5. Buka `http://localhost/lab10_php_oop/auth/register` untuk mendaftar.
-6. Login di `http://localhost/lab10_php_oop/auth/login`.
+6. Login menggunakan akun yang sudah terdaftar.
+7. Buka menu Data Barang untuk mengakses fitur CRUD dan integrasi API.
 
 ## Pengujian
 
-| No | Skenario | Hasil |
-|---|---|---|
-| 1 | Akses `/auth/register` | Form registrasi tampil |
-| 2 | Data kosong/email tidak valid | Ditolak validasi server |
-| 3 | Password kurang dari 8 karakter | Registrasi ditolak |
-| 4 | Email sudah digunakan | Pesan "Email sudah terdaftar." |
-| 5 | Registrasi valid | Data tersimpan, password berupa hash |
-| 6 | Login password salah | Ditolak dengan pesan umum |
-| 7 | Login benar | Session dibuat, dashboard terbuka |
-| 8 | Akses dashboard tanpa login | Dialihkan ke login |
-| 9 | Refresh dashboard | Status login tetap aktif |
-| 10 | Logout lalu akses dashboard | Session berakhir, akses ditolak |
-| 11 | Akses route tak terdaftar | 404 |
-| 12 | Role `user` membuka route admin | 403 |
+Pengujian dilakukan menggunakan browser dan Chrome DevTools.
 
-## Kendala dan Solusi
+Beberapa pengujian yang dilakukan:
 
-1. **`Failed opening required class/Auth.php`.**
-   File `auth.php` tersimpan di root project, bukan di folder `class/`.
-   Solusi: file dipindah ke `class/` dan namanya diubah menjadi `Auth.php`.
-2. **`Call to undefined method Database::findUserByEmail()`.**
-   Dua method baru belum ditambahkan ke class `Database`.
-   Solusi: method `findUserByEmail()` dan `registerUser()` ditambahkan.
-3. **`Table 'latihan1.users' doesn't exist`.**
-   Tabel `users` belum dibuat di database.
-   Solusi: tabel dibuat dengan SQL pada bagian Skema Tabel.
-4. **`Parse error: Unclosed '{'` pada `Database.php`.**
-   Kurung kurawal penutup class terhapus saat menempel kode.
-   Solusi: kurung penutup class dikembalikan di akhir file.
+- GET untuk mengambil data barang.
+- POST untuk menambahkan data barang.
+- PUT untuk memperbarui seluruh data.
+- PATCH untuk memperbarui sebagian data.
+- DELETE untuk menghapus data.
+- Pengujian validasi input.
+- Pengujian autentikasi dan CSRF.
+- Pemeriksaan request dan response melalui Network Tab.
+- Pemeriksaan data yang tersimpan pada database.
 
-## Catatan Keamanan
+## Kendala dan Penyelesaian
 
-- Password disimpan sebagai hash, tidak pernah sebagai teks biasa.
-- Query memakai prepared statement.
-- Output pengguna dilindungi `htmlspecialchars()`.
-- Pesan login gagal bersifat umum.
-- Pemeriksaan akses dilakukan di sisi server (router dan `Auth`).
-- Logout lewat link biasa hanya untuk latihan; di produksi sebaiknya POST dengan token CSRF.
+Salah satu kendala yang ditemukan selama pengerjaan adalah file CSS tidak tampil pada halaman aplikasi karena alamat pemanggilan file belum sesuai dengan lokasi penyimpanannya.
+
+Permasalahan diselesaikan dengan menyesuaikan alamat CSS menjadi:
+
+```html
+<link rel="stylesheet" href="/lab10_php_oop/template/assets/style.css">
+```
+
+Setelah path diperbaiki, CSS berhasil diterapkan pada halaman aplikasi.
+
+## Kesimpulan
+
+Melalui Praktikum 12, aplikasi modular PHP dikembangkan dengan mengintegrasikan REST API, JSON, dan Fetch API. Pengembangan ini memungkinkan proses pengambilan, penambahan, pembaruan, dan penghapusan data dilakukan secara asynchronous tanpa harus memuat ulang seluruh halaman.
+
+Selain itu, penerapan validasi server, prepared statement, autentikasi, dan perlindungan CSRF membantu meningkatkan keamanan aplikasi.

@@ -17,7 +17,7 @@ $barang = $db->getAllBarang();
 
     <thead>
         <tr>
-            <th>Gambar</th>
+    
             <th>Nama Barang</th>
             <th>Katagori</th>
             <th>Harga Jual</th>
@@ -34,15 +34,7 @@ $barang = $db->getAllBarang();
             <?php foreach ($barang as $row): ?>
 
                 <tr>
-                    <td>
-                        <?php if (!empty($row['gambar'])): ?>
-                            <img
-                                src="/lab10_php_oop/<?= htmlspecialchars($row['gambar']) ?>"
-                                width="100"
-                                alt="<?= htmlspecialchars($row['nama']) ?>"
-                            >
-                        <?php endif; ?>
-                    </td>
+                
 
                     <td>
                         <?= htmlspecialchars($row['nama']) ?>
