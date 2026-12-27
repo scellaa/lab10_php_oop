@@ -55,6 +55,17 @@ if (empty($_SESSION["csrf_token"])) {
 <hr>
 
 <h3>Daftar Barang</h3>
+    <div>
+    <label for="search-barang">Cari Barang:</label>
+    <input
+        type="search"
+        id="search-barang"
+        placeholder="Cari nama atau kategori barang..."
+        autocomplete="off"
+    >
+</div>
+
+<p id="status-pencarian" aria-live="polite"></p>
 
 <p id="loading">Sedang memuat data barang...</p>
 
@@ -78,6 +89,18 @@ if (empty($_SESSION["csrf_token"])) {
 
 </table>
 
+<div id="pagination">
+    <button type="button" id="btn-sebelumnya" disabled>
+        Sebelumnya
+    </button>
+
+    <span id="info-halaman"></span>
+
+    <button type="button" id="btn-berikutnya" disabled>
+        Berikutnya
+    </button>
+</div>
+
 <script>
 
 // Mengambil elemen HTML
@@ -90,14 +113,26 @@ const tbody = document.getElementById("data-barang");
 const formBarang = document.getElementById("form-barang");
 const pesanForm = document.getElementById("pesan-form");
 
+const searchInput = document.getElementById("search-barang");
+const statusPencarian = document.getElementById("status-pencarian");
+
+const btnSebelumnya = document.getElementById("btn-sebelumnya");
+const btnBerikutnya = document.getElementById("btn-berikutnya");
+const infoHalaman = document.getElementById("info-halaman");
+
+// Variabel pagination
+let currentPage = 1;
+let debounceTimer = null;
 
 // =================================
 // GET: Mengambil data barang
 // =================================
 
-async function tampilkanBarang() {
+async function tampilkanBarang(page = 1) {
 
-    tbody.innerHTML = "";
+    currentPage = page;
+
+    tbody.replaceChildren();
 
     loading.hidden = false;
     error.hidden = true;
@@ -106,22 +141,41 @@ async function tampilkanBarang() {
 
     try {
 
-        const response = await fetch("/lab10_php_oop/barang/api");
+        const params = new URLSearchParams({
+            q: searchInput.value.trim(),
+            page: String(currentPage)
+        });
+
+        const response = await fetch(
+            `/lab10_php_oop/barang/api?${params}`
+        );
 
         const hasil = await response.json();
 
         if (!response.ok || !hasil.status) {
-            throw new Error(hasil.message);
+            throw new Error(hasil.message || "Gagal mengambil data");
         }
 
+        // Data dan informasi pagination
+        const barangData = hasil.data.data;
+        const pagination = hasil.data.pagination;
+
+        currentPage = pagination.current_page;
+
+        // Menampilkan jumlah data
+        statusPencarian.textContent =
+            `${pagination.total} data ditemukan.`;
+
         // Memeriksa data kosong
-        if (hasil.data.length === 0) {
+        if (barangData.length === 0) {
+            empty.textContent = "Data barang tidak ditemukan.";
             empty.hidden = false;
+            infoHalaman.textContent = "Tidak ada halaman";
             return;
         }
 
         // Menampilkan data barang
-        hasil.data.forEach(barang => {
+        barangData.forEach(barang => {
 
             const baris = document.createElement("tr");
 
@@ -136,7 +190,6 @@ async function tampilkanBarang() {
             kolom.forEach(nilai => {
 
                 const td = document.createElement("td");
-
                 td.textContent = nilai ?? "";
 
                 baris.appendChild(td);
@@ -149,10 +202,25 @@ async function tampilkanBarang() {
 
         tabel.hidden = false;
 
+        // Mengatur tombol pagination
+        btnSebelumnya.disabled = currentPage <= 1;
+
+        btnBerikutnya.disabled =
+            currentPage >= pagination.total_pages;
+
+        infoHalaman.textContent =
+            `Halaman ${currentPage} dari ${pagination.total_pages}`;
+
     } catch (err) {
 
-        error.textContent = err.message;
+        error.textContent = "Terjadi kesalahan: " + err.message;
         error.hidden = false;
+
+        statusPencarian.textContent = "";
+        infoHalaman.textContent = "";
+
+        btnSebelumnya.disabled = true;
+        btnBerikutnya.disabled = true;
 
     } finally {
 
@@ -161,6 +229,37 @@ async function tampilkanBarang() {
     }
 }
 
+// =================================
+// SEARCH: Pencarian dengan Debounce
+// =================================
+
+searchInput.addEventListener("input", function() {
+
+    clearTimeout(debounceTimer);
+
+    debounceTimer = setTimeout(() => {
+        tampilkanBarang(1);
+    }, 350);
+
+});
+
+// =================================
+// PAGINATION: Tombol halaman
+// =================================
+
+btnSebelumnya.addEventListener("click", function() {
+
+    if (currentPage > 1) {
+        tampilkanBarang(currentPage - 1);
+    }
+
+});
+
+btnBerikutnya.addEventListener("click", function() {
+
+    tampilkanBarang(currentPage + 1);
+
+});
 
 // =================================
 // POST: Menambahkan barang
@@ -189,22 +288,35 @@ formBarang.addEventListener("submit", async function(event) {
 
         pesanForm.textContent = hasil.message;
 
-        // Mengosongkan form
         formBarang.reset();
 
-        // Memperbarui tabel
-        await tampilkanBarang();
+        // Kembali ke halaman pertama setelah menambah data
+        await tampilkanBarang(1);
 
+    
     } catch (err) {
 
-        pesanForm.textContent = err.message;
+        if (err.message === "Failed to fetch") {
+            error.textContent = "Gagal memuat data. Periksa koneksi internet Anda, lalu coba kembali.";
+        } else {
+            error.textContent = "Terjadi kesalahan: " + err.message;
+        }
+
+        error.hidden = false;
+
+    } finally {
+
+        // Proses penyimpanan selesai
 
     }
 
 });
 
 
-// Menjalankan GET ketika halaman dibuka
-tampilkanBarang();
+// =================================
+// Memuat data awal
+// =================================
+
+tampilkanBarang(1);
 
 </script>

@@ -27,16 +27,33 @@ try {
     // =====================================
     // GET: Mengambil seluruh data barang
     // =====================================
-    if ($method === "GET") {
+   if ($method === "GET") {
 
+    $keyword = $_GET["q"] ?? "";
+    $page = $_GET["page"] ?? 1;
+
+    if (!is_string($keyword) || !is_scalar($page)) {
+        kirimJSON(false, "Parameter tidak valid", null, 400);
+    }
+
+    // Tetap mendukung halaman lama yang mengambil seluruh data
+    if (!isset($_GET["page"]) && !isset($_GET["q"])) {
         $barang = $db->getAllBarang();
 
-        kirimJSON(
-            true,
-            "Data barang berhasil diambil",
-            $barang
-        );
+        kirimJSON(true, "Data barang berhasil diambil", $barang);
     }
+
+    $hasil = $db->getBarangPaginated(
+        trim($keyword),
+        (int) $page
+    );
+
+    kirimJSON(
+        true,
+        "Data barang berhasil diambil",
+        $hasil
+    );
+}
 
     // =====================================
     // POST: Menambahkan barang

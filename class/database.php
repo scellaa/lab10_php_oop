@@ -33,6 +33,51 @@ class Database
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
+    // Mengambil data barang dengan pagination dan pencarian
+public function getBarangPaginated($keyword = "", $page = 1)
+{
+    $perPage = 3;
+    $page = max(1, (int) $page);
+    $like = "%" . $keyword . "%";
+
+    // Hitung jumlah data yang sesuai dengan pencarian
+    $stmt = $this->conn->prepare(
+        "SELECT COUNT(*) AS total
+         FROM data_barang
+         WHERE nama LIKE ? OR kategori LIKE ?"
+    );
+    $stmt->bind_param("ss", $like, $like);
+    $stmt->execute();
+    $total = (int) $stmt->get_result()->fetch_assoc()["total"];
+    $stmt->close();
+
+    $totalPages = (int) ceil($total / $perPage);
+    $page = min($page, max(1, $totalPages));
+    $offset = ($page - 1) * $perPage;
+
+    // Ambil maksimal 10 barang per halaman
+    $stmt = $this->conn->prepare(
+        "SELECT * FROM data_barang
+         WHERE nama LIKE ? OR kategori LIKE ?
+         ORDER BY id_barang DESC
+         LIMIT ? OFFSET ?"
+    );
+    $stmt->bind_param("ssii", $like, $like, $perPage, $offset);
+    $stmt->execute();
+    $data = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    $stmt->close();
+
+    return [
+        "data" => $data,
+        "pagination" => [
+            "current_page" => $page,
+            "per_page" => $perPage,
+            "total" => $total,
+            "total_pages" => $totalPages
+        ]
+    ];
+}
+
     // Mengambil satu barang berdasarkan ID
     public function getBarangById($id)
     {
